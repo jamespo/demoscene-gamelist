@@ -1,0 +1,11 @@
+# local data, never committed
+CLAUDE.md
+gamelist.xml
+gamelist.xml.bak-*
+*.json
+*.csv
+images/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
