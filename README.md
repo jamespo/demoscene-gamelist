@@ -70,3 +70,9 @@ downloaded again, and Ctrl-C saves the gamelist with what is done so far.
 
 Future: screenshots for prods with no pouet screenshot, captured from YouTube
 or by running the demo.
+
+## HDF demos that open a file requester
+
+If HDF demos boot to a file requester listing `Disk.info` instead of running,
+see [hdfload/README.md](hdfload/README.md): it writes a `load` script into
+each HDF so puae starts the demo.
