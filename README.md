@@ -15,6 +15,10 @@ https://data.pouet.net/). Python 3.9+, standard library only.
 ./amigademoscene.py slim pouetdatadump-prods-20261216.json -o pouet-amiga.json
 ```
 
+To set up the Amiga Demoscene system itself on batocera (roms folder, system
+cfg, emulator settings, custom theme and logo), see
+[custom-theme/README.md](custom-theme/README.md).
+
 On batocera, stop EmulationStation before you run the tool
 (`/etc/init.d/S31emulationstation stop`), or ES will overwrite the gamelist
 when it exits.
