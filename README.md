@@ -68,8 +68,9 @@ about 80 minutes. Add `-v` to see each entry as it is processed and, for
 each download, a count with time elapsed and time left. You can resume at any time: images already on disk are not
 downloaded again, and Ctrl-C saves the gamelist with what is done so far.
 
-Future: screenshots for prods with no pouet screenshot, captured from YouTube
-or by running the demo.
+For prods with no pouet screenshot, see
+[amigascreenshot/README.md](amigascreenshot/README.md): it runs each demo on
+the batocera box and takes a screenshot of it.
 
 ## HDF demos that open a file requester
 
