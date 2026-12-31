@@ -55,6 +55,7 @@ name.
 | `--skip` | 0 | skip the first N entries in scope |
 | `-q` / `-v` | verbose | progress lines with time elapsed and time left |
 | `--log`, `--log-file` | `on`, `./amigascreenshot.log` | log of every run, failures included |
+| `--retry-failed` | | try again entries that failed or stayed blank last time, see below |
 | `--launch-log` | | append `batocera-launch` output to a file |
 | `-n`, `--dry-run` | | list what would be done |
 
@@ -78,6 +79,13 @@ running `-b 500` again and again works through the list. Images already in
 `images/amigass/` are reused and not shot again, even if the gamelist was
 not updated (`-g none`, or a crash). With `--scope all`, use `--skip` to go
 on from where a batch stopped.
+
+Entries that failed or stayed blank in an earlier run are skipped, so a run
+does not spend time on demos that will not work. The script finds them in
+the log file (`--log-file`): an entry is skipped when its most recent
+attempt there was `fail` or `blank`. Pass `--retry-failed` to try them
+again (for example with a longer `--delay`), or name one with `-t`, which
+never skips. Deleting or moving the log file clears the list.
 
 Ctrl-C (or SIGTERM) closes the demo that is running and drops its shot. It
 keeps every image finished so far, then updates the gamelist as the

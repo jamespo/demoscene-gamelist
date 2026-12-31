@@ -16,6 +16,9 @@ and last-played dates are left alone.
     ./amigascreenshot.py --gamelist copy         # write gamelist.xml.amigass
     ./amigascreenshot.py --scope all --delay 45  # redo every image
 
+Entries whose last attempt in the log file (--log-file) failed or stayed
+blank are skipped, except with --scope title; --retry-failed tries them again.
+
 Gamelist modes:
     apply (default)  back up gamelist.xml, work on a copy, then stop
                      EmulationStation, put the new images into gamelist.xml
@@ -33,6 +36,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -299,6 +303,26 @@ def select(a, games: list[ET.Element]) -> list[ET.Element]:
                          or w in Path(g.findtext("path", "")).name.lower()
                          for w in wanted)]
     return picked
+
+
+# progress line of an earlier run, as written to the log by say():
+#   2026-01-02 03:04:05 INFO    [12/500] ./Foo.adf: fail (emulator exited ...)
+PROGRESS_RE = re.compile(r"\[\d+/\d+\] (.+): (ok|reused|blank|fail) \(")
+
+
+def failed_before(log_file: Path) -> dict[str, str]:
+    """rom path -> 'fail' or 'blank' for each entry whose last attempt in
+    the log of earlier runs did not give an image."""
+    last: dict[str, str] = {}
+    try:
+        with open(log_file, encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                m = PROGRESS_RE.search(line)
+                if m:
+                    last[m.group(1)] = m.group(2)
+    except OSError:
+        return {}
+    return {p: st for p, st in last.items() if st in ("fail", "blank")}
 
 
 # ------------------------------------------------------------------ capture
@@ -575,10 +599,19 @@ def run(a) -> int:
         sys.exit(f"no entry matches {', '.join(a.title)}")
     if a.skip:
         todo = todo[a.skip:]
+    skipped = 0
+    if a.scope != "title" and not a.retry_failed:
+        failed = failed_before(Path(a.log_file))
+        before = len(todo)
+        todo = [g for g in todo if g.findtext("path") not in failed]
+        skipped = before - len(todo)
 
     log.info("---- start: %s", " ".join(sys.argv))
     say(a, f"{gamelist}: {len(games)} entries, {len(todo)} in scope '{a.scope}', "
            f"delay {a.delay}s, gamelist {a.gamelist}")
+    if skipped:
+        say(a, f"skipping {skipped} that failed or stayed blank in earlier runs "
+               f"(see {a.log_file}; --retry-failed to try them again)")
 
     if a.dry_run:
         launches = 0
@@ -698,6 +731,9 @@ def main(argv=None) -> int:
                     help="no progress updates")
     ap.add_argument("--log", choices=("on", "off"), default="on", help="write a log file")
     ap.add_argument("--log-file", default="amigascreenshot.log", help="log file")
+    ap.add_argument("--retry-failed", action="store_true",
+                    help="try again entries the log file says failed or stayed "
+                         "blank last time (they are skipped otherwise)")
     ap.add_argument("--launch-log", help="append batocera-launch output to this file")
     ap.add_argument("-n", "--dry-run", action="store_true", help="list what would be done")
     ap.add_argument("-b", "--batch", type=int, default=0,
